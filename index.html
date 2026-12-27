@@ -275,7 +275,7 @@
     <div id="matrixWrap"></div>
     <p class="status">
       • <b>اکالا</b>، <b>تپسی شاپ</b>، <b>تپسی سوپرمارکت</b> و <b>شهروند (لویزان / شمیران سنتر)</b> مستقیم با عبارت کالا سرچ می‌شوند.<br />
-      • برای <b>شهرزاد</b> و <b>شهروند کاشانک</b> در صورت نیاز به تغییر شعبه/آدرس، نام کالا هم‌زمان کپی می‌شود.
+      • برای <b>خانومی</b> (بهداشتی/مراقبتی)، <b>شهرزاد</b> و <b>شهروند کاشانک</b> نام کالا هم‌زمان کپی می‌شود تا در کادر جستجوی سایت پیست کنید.
     </p>
   </div>
 
@@ -297,7 +297,7 @@
       { id: "okala", name: "اکالا", cls: "s-okala", grp: "groceries", copy: false, url: q => `https://www.okala.com/search?search_text=${encodeURIComponent(q)}&sort=7` },
       { id: "torob", name: "ترب", cls: "s-torob", grp: "all", copy: false, url: q => `https://torob.com/search/?query=${encodeURIComponent(q)}` },
       { id: "basalam", name: "باسلام", cls: "s-basalam", grp: "all", copy: false, url: q => `https://basalam.com/s?q=${encodeURIComponent(q)}` },
-      { id: "khanoumi", name: "خانومی", cls: "s-khanoumi", grp: "all", copy: false, url: q => `https://www.khanoumi.com/search?q=${encodeURIComponent(q)}` },
+      { id: "khanoumi", name: "خانومی (کپی)", cls: "s-khanoumi", grp: "health", copy: true, url: () => `https://www.khanoumi.com/` },
     ];
 
     const CATALOG = [
@@ -335,7 +335,7 @@
       }
     ];
 
-    const STORAGE_KEY = "kharid_matrix_v3";
+    const STORAGE_KEY = "kharid_matrix_v4";
     let state = loadState();
     let activeCat = "همه";
 
