@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
   <title>ماتریس جستجوی چندکالایی و چندفروشگاهی</title>
   <style>
     :root {
@@ -206,6 +208,10 @@
     .s-torob { background: #dc2626; }
     .s-basalam { background: #d97706; }
     .s-khanoumi { background: #9333ea; }
+    .s-darukade { background: #0891b2; }
+    .s-darooyab { background: #ea580c; }
+    .s-darooyab-200 { background: #c2410c; }
+    .s-darooyab-400 { background: #9a3412; }
 
     .status {
       font-size: 11.5px;
@@ -241,6 +247,7 @@
         <button onclick="toggleAllStores(true)">همه</button>
         <button onclick="toggleAllStores(false)">هیچ‌کدام</button>
         <button onclick="applyPresetStores('groceries')">فقط سوپرمارکت/تره‌بار</button>
+        <button onclick="applyPresetStores('health')">فقط دارو و بهداشتی</button>
       </div>
     </div>
     <div class="stores-bar" id="storesBar"></div>
@@ -274,8 +281,8 @@
     </div>
     <div id="matrixWrap"></div>
     <p class="status">
-      • <b>اکالا</b>، <b>تپسی شاپ</b>، <b>تپسی سوپرمارکت</b> و <b>شهروند (لویزان / شمیران سنتر)</b> مستقیم با عبارت کالا سرچ می‌شوند.<br />
-      • برای <b>خانومی</b> (بهداشتی/مراقبتی)، <b>شهرزاد</b> و <b>شهروند کاشانک</b> نام کالا هم‌زمان کپی می‌شود تا در کادر جستجوی سایت پیست کنید.
+      • <b>خانومی</b>، <b>داروکده</b>، <b>اکالا</b>، <b>تپسی شاپ</b>، <b>تپسی سوپرمارکت</b> و <b>شهروند (لویزان / شمیران سنتر)</b> مستقیم با عبارت کالا سرچ می‌شوند.<br />
+      • برای <b>شهرزاد</b> و <b>شهروند کاشانک</b> نام کالا هم‌زمان کپی می‌شود؛ دکمه‌های <b>دارویاب تگرتول ۲۰۰ / ۴۰۰</b> مستقیم موجودی تهران را باز می‌کنند.
     </p>
   </div>
 
@@ -297,7 +304,11 @@
       { id: "okala", name: "اکالا", cls: "s-okala", grp: "groceries", copy: false, url: q => `https://www.okala.com/search?search_text=${encodeURIComponent(q)}&sort=7` },
       { id: "torob", name: "ترب", cls: "s-torob", grp: "all", copy: false, url: q => `https://torob.com/search/?query=${encodeURIComponent(q)}` },
       { id: "basalam", name: "باسلام", cls: "s-basalam", grp: "all", copy: false, url: q => `https://basalam.com/s?q=${encodeURIComponent(q)}` },
-      { id: "khanoumi", name: "خانومی (کپی)", cls: "s-khanoumi", grp: "health", copy: true, url: () => `https://www.khanoumi.com/` },
+      { id: "khanoumi", name: "خانومی", cls: "s-khanoumi", grp: "health", copy: false, url: q => `https://www.khanoumi.com/search?query=${encodeURIComponent(q)}` },
+      { id: "darukade", name: "داروکده", cls: "s-darukade", grp: "health", copy: false, url: q => `https://darukade.com/products/?w=${encodeURIComponent(q)}` },
+      { id: "darooyab", name: "دارویاب", cls: "s-darooyab", grp: "health", copy: false, url: q => `https://darooyab.ir/Search?SearchText=${encodeURIComponent(q)}` },
+      { id: "darooyab_200", name: "دارویاب تگرتول 200", cls: "s-darooyab-200", grp: "health", copy: false, url: () => `https://darooyab.ir/availability/IRC/1228025259/40/%D8%AA%D9%87%D8%B1%D8%A7%D9%86` },
+      { id: "darooyab_400", name: "دارویاب تگرتول 400", cls: "s-darooyab-400", grp: "health", copy: false, url: () => `https://darooyab.ir/availability/IRC/1228025259/40/%D8%AA%D9%87%D8%B1%D8%A7%D9%86` },
     ];
 
     const CATALOG = [
@@ -331,11 +342,15 @@
       },
       {
         cat: "بهداشتی، شوینده و باتری",
-        items: ["نخ دندان اورال بی", "صابون لوکس", "دستمال بیتا ۱۰ تایی", "جوش شیرین گلها", "پودر لباسشویی سافتلن", "مایع ظرفشویی اکتیو", "باتری قلمی", "باتری نیم قلمی"]
+        items: ["نخ دندان اورال بی", "صابون لوکس", "دستمال بیتا ۱۰ تایی", "جوش شیرین گلها", "پودر لباسشویی سافتلن", "مایع ظرفشویی اکتیو", "باتری قلمی", "باتری نیم قلمی", "مام شون", "مام شون فرش بامبو"]
+      },
+      {
+        cat: "دارو و مکمل",
+        items: ["مولتی دیلی", "دی کابان", "تگرتول", "لاکوزامید"]
       }
     ];
 
-    const STORAGE_KEY = "kharid_matrix_v4";
+    const STORAGE_KEY = "kharid_matrix_v6";
     let state = loadState();
     let activeCat = "همه";
 
