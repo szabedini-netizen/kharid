@@ -199,7 +199,6 @@
     .s-tapsi-shop { background: #2563eb; }
     .s-tapsi-market { background: #1d4ed8; }
     .s-shahrvand { background: #0d9488; }
-    .s-shahrvand-shimiran { background: #0f766e; }
     .s-shahrvand-kashanak { background: #115e59; }
     .s-shahrzad { background: #059669; }
     .s-saneyar { background: #16a34a; }
@@ -275,8 +274,8 @@
     </div>
     <div id="matrixWrap"></div>
     <p class="status">
-      • روی دکمه‌های <b>اکالا</b>، <b>شهروند (لویزان / شمیران سنتر / کاشانک)</b> و <b>تپسی</b> با کلیک، نام کالا خودکار کپی می‌شود تا در کادر جستجو Paste کنید.<br />
-      • برای <b>شهرزاد (شمیران سنتر / کاشانک)</b> یک‌بار آدرس/شعبه را در همان سامانه ثبت کنید.
+      • <b>اکالا</b>، <b>تپسی شاپ</b>، <b>تپسی سوپرمارکت</b> و <b>شهروند (لویزان / شمیران سنتر)</b> مستقیم با عبارت کالا سرچ می‌شوند.<br />
+      • برای <b>شهرزاد</b> و <b>شهروند کاشانک</b> در صورت نیاز به تغییر شعبه/آدرس، نام کالا هم‌زمان کپی می‌شود.
     </p>
   </div>
 
@@ -289,14 +288,13 @@
       { id: "jet", name: "دیجی‌کالاجت", cls: "s-jet", grp: "groceries", copy: false, url: q => `https://www.digikalajet.com/search?q=${encodeURIComponent(q)}` },
       { id: "sf", name: "اسنپ‌فود مارکت", cls: "s-sf", grp: "groceries", copy: false, url: q => `https://snappfood.ir/search?query=${encodeURIComponent(q)}` },
       { id: "snappshop", name: "اسنپ‌شاپ", cls: "s-snappshop", grp: "groceries", copy: false, url: q => `https://snappshop.ir/search?q=${encodeURIComponent(q)}` },
-      { id: "tapsi_shop", name: "تپسی شاپ (کپی)", cls: "s-tapsi-shop", grp: "all", copy: true, url: () => `https://tapsi.shop/` },
-      { id: "tapsi_market", name: "تپسی سوپرمارکت (کپی)", cls: "s-tapsi-market", grp: "groceries", copy: true, url: () => `https://tapsi.shop/supermarket` },
-      { id: "shahrvand", name: "شهروند لویزان (کپی)", cls: "s-shahrvand", grp: "groceries", copy: true, url: () => `https://www.shahrvand.ir/fa/product/search` },
-      { id: "shahrvand_shimiran", name: "شهروند شمیران سنتر (کپی)", cls: "s-shahrvand-shimiran", grp: "groceries", copy: true, url: () => `https://www.shahrvand.ir/fa/product/search` },
-      { id: "shahrvand_kashanak", name: "شهروند کاشانک (کپی)", cls: "s-shahrvand-kashanak", grp: "groceries", copy: true, url: () => `https://www.shahrvand.ir/fa/product/search` },
-      { id: "shahrzad", name: "شهرزاد (شمیران/کاشانک)", cls: "s-shahrzad", grp: "groceries", copy: true, url: () => `https://shahrzadcity.ir/` },
+      { id: "tapsi_shop", name: "تپسی شاپ", cls: "s-tapsi-shop", grp: "all", copy: false, url: q => `https://tapsi.shop/search?term=${encodeURIComponent(q)}` },
+      { id: "tapsi_market", name: "تپسی سوپرمارکت", cls: "s-tapsi-market", grp: "groceries", copy: false, url: q => `https://tapsi.markets/search?search_text=${encodeURIComponent(q)}&sort=7` },
+      { id: "shahrvand", name: "شهروند (لویزان / شمیران)", cls: "s-shahrvand", grp: "groceries", copy: false, url: q => `https://web.shahrzadcity.ir/app/shahrvand/search?q=${encodeURIComponent(q)}` },
+      { id: "shahrvand_kashanak", name: "شهروند کاشانک (کپی)", cls: "s-shahrvand-kashanak", grp: "groceries", copy: true, url: q => `https://web.shahrzadcity.ir/app/shahrvand/search?q=${encodeURIComponent(q)}` },
+      { id: "shahrzad", name: "شهرزاد (کپی)", cls: "s-shahrzad", grp: "groceries", copy: true, url: () => `https://web.shahrzadcity.ir/` },
       { id: "saneyar", name: "سان‌یار (saneyar.ir)", cls: "s-saneyar", grp: "groceries", copy: false, url: q => `https://saneyar.ir/?s=${encodeURIComponent(q)}&post_type=product` },
-      { id: "okala", name: "اکالا (کپی)", cls: "s-okala", grp: "groceries", copy: true, url: () => `https://www.okala.com/search` },
+      { id: "okala", name: "اکالا", cls: "s-okala", grp: "groceries", copy: false, url: q => `https://www.okala.com/search?search_text=${encodeURIComponent(q)}&sort=7` },
       { id: "torob", name: "ترب", cls: "s-torob", grp: "all", copy: false, url: q => `https://torob.com/search/?query=${encodeURIComponent(q)}` },
       { id: "basalam", name: "باسلام", cls: "s-basalam", grp: "all", copy: false, url: q => `https://basalam.com/s?q=${encodeURIComponent(q)}` },
       { id: "khanoumi", name: "خانومی", cls: "s-khanoumi", grp: "all", copy: false, url: q => `https://www.khanoumi.com/search?q=${encodeURIComponent(q)}` },
@@ -337,7 +335,7 @@
       }
     ];
 
-    const STORAGE_KEY = "kharid_matrix_v2";
+    const STORAGE_KEY = "kharid_matrix_v3";
     let state = loadState();
     let activeCat = "همه";
 
