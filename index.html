@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جستجوی سریع فروشگاه‌ها و تره‌بار</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      max-width: 760px;
+      margin-inline: auto;
+    }
+    h1 {
+      font-size: 17px;
+      margin: 4px 0 10px;
+      text-align: center;
+    }
+    .search-box {
+      background: var(--card);
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      position: sticky;
+      top: 6px;
+      z-index: 10;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 15px;
+    }
+    .clear-btn {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .store-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff;
+      line-height: 1.35;
+    }
+    .store-btn:active { opacity: 0.75; }
+    .s-dk { background: #e11d48; }
+    .s-dkfresh { background: #be123c; }
+    .s-jet { background: #ef4444; }
+    .s-sf { background: #db2777; }
+    .s-snappshop { background: #0284c7; }
+    .s-shahrvand { background: #0d9488; }
+    .s-shahrzad { background: #059669; }
+    .s-saneyar { background: #16a34a; }
+    .s-okala { background: #f97316; }
+    .s-torob { background: #dc2626; }
+    .s-basalam { background: #d97706; }
+    .s-khanoumi { background: #9333ea; }
+
+    .section-title {
+      font-size: 13px;
+      color: var(--accent-2);
+      margin: 16px 4px 8px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 14px;
+      line-height: 1.65;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🛒 جستجوی سریع موجودی و قیمت فروشگاه‌ها</h1>
+
+  <div class="search-box">
+    <div class="input-row">
+      <input id="q" type="text" placeholder="نام کالا را بنویسید یا از پایین انتخاب کنید..." value="شیر پرچرب" />
+      <button class="clear-btn" onclick="setQuery('')">پاک</button>
+    </div>
+
+    <div class="stores-grid" id="storeLinks"></div>
+  </div>
+
+  <div id="presetsContainer"></div>
+
+  <p class="hint">
+    • برای <b>شهروند لویزان</b> در سایت شهروند و برای <b>میادین شمیران سنتر / کاشانک</b> در سامانه شهرزاد، یک‌بار شعبه/آدرس را انتخاب کنید.<br />
+    • برای کالاهای بهداشتی (نخ دندان، صابون و...) دکمه <b>خانومی</b> و <b>دیجی‌کالا</b> را بزنید.
+  </p>
+
+  <script>
+    const STORES = [
+      { name: "دیجی‌کالا (کل سایت)", cls: "s-dk", url: q => `https://www.digikala.com/search/?q=${encodeURIComponent(q)}` },
+      { name: "هایپرمارکت دیجی‌کالا", cls: "s-dkfresh", url: q => `https://www.digikala.com/search/category-food-beverage/?q=${encodeURIComponent(q)}` },
+      { name: "دیجی‌کالاجت (محلی)", cls: "s-jet", url: q => `https://www.digikalajet.com/search?q=${encodeURIComponent(q)}` },
+      { name: "اسنپ‌فود (مارکت)", cls: "s-sf", url: q => `https://snappfood.ir/search?query=${encodeURIComponent(q)}` },
+      { name: "اسنپ‌شاپ", cls: "s-snappshop", url: q => `https://snappshop.ir/search?q=${encodeURIComponent(q)}` },
+      { name: "شهروند (شعبه لویزان)", cls: "s-shahrvand", url: q => `https://www.shahrvand.ir/fa/product/search?q=${encodeURIComponent(q)}` },
+      { name: "شهرزاد (شمیران سنتر / کاشانک)", cls: "s-shahrzad", url: () => `https://shahrzadcity.ir/` },
+      { name: "تره‌بار سان یار (saneyar.ir)", cls: "s-saneyar", url: q => `https://saneyar.ir/?s=${encodeURIComponent(q)}&post_type=product` },
+      { name: "اکالا (افق کوروش)", cls: "s-okala", url: q => `https://www.okala.com/search?q=${encodeURIComponent(q)}` },
+      { name: "ترب (مقایسه کل)", cls: "s-torob", url: q => `https://torob.com/search/?query=${encodeURIComponent(q)}` },
+      { name: "باسلام", cls: "s-basalam", url: q => `https://basalam.com/s?q=${encodeURIComponent(q)}` },
+      { name: "خانومی (بهداشتی/شوینده)", cls: "s-khanoumi", url: q => `https://www.khanoumi.com/search?q=${encodeURIComponent(q)}` },
+    ];
+
+    const PRESETS = [
+      {
+        cat: "پروتئین، مرغ و تخم‌مرغ",
+        items: ["سینه مرغ", "مغز ران مرغ", "گوشت بوقلمون", "شنیسل مرغ", "جوجه کباب", "تخم مرغ ۳۰ عددی", "تن ماهی تحفه"]
+      },
+      {
+        cat: "برنج، حبوبات و خواربار",
+        items: ["برنج طارم فریدون کنار", "برنج محسن", "لوبیا چیتی گلستان", "عدس", "لپه", "نخود", "ماکارونی زرماکارون", "شکر", "نمک تصفیه"]
+      },
+      {
+        cat: "لبنیات و صبحانه",
+        items: ["شیر پرچرب", "ماست", "پنیر تی فیتا", "پنیر ویلی", "خامه پگاه", "کره حیوانی", "عسل طبیعی", "ارده شیره", "حلوا ارده"]
+      },
+      {
+        cat: "میوه و تره‌بار (سان‌یار / شهرزاد)",
+        items: ["سیب زمینی", "پیاز", "گوجه فرنگی", "خیار", "سبزی خوردن", "سیب درختی", "موز", "پرتقال"]
+      },
+      {
+        cat: "روغن، منجمد و بهداشتی (خانومی/مارکت)",
+        items: ["روغن کانولا لادن", "سیب زمینی خلالی منجمد", "سس دلوسه سیر و پنیر", "آب معدنی آکوافینا", "نخ دندان اورال بی", "صابون لوکس"]
+      }
+    ];
+
+    const input = document.getElementById("q");
+    const storeLinks = document.getElementById("storeLinks");
+    const presetsContainer = document.getElementById("presetsContainer");
+
+    function renderLinks() {
+      const q = input.value.trim() || "شیر";
+      storeLinks.innerHTML = STORES.map(s =>
+        `<a class="store-btn ${s.cls}" href="${s.url(q)}" target="_blank" rel="noopener">${s.name}</a>`
+      ).join("");
+    }
+
+    function setQuery(val, btnEl = null) {
+      input.value = val;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderLinks();
+    }
+
+    function renderPresets() {
+      presetsContainer.innerHTML = PRESETS.map(group => `
+        <div class="section-title">${group.cat}</div>
+        <div class="chips">
+          ${group.items.map(item =>
+            `<button class="chip" onclick="setQuery('${item.replace(/'/g, "\\'")}', this)">${item}</button>`
+          ).join("")}
+        </div>
+      `).join("");
+    }
+
+    input.addEventListener("input", () => {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      renderLinks();
+    });
+
+    renderPresets();
+    renderLinks();
+  </script>
+</body>
+</html>
